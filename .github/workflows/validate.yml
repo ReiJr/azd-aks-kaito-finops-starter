@@ -1,0 +1,28 @@
+name: Validate azd Template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile Bicep templates
+        run: |
+          az bicep version
+          az bicep build --file infra/main.bicep
+
+      - name: Validate YAML & Grafana JSON
+        run: |
+          python3 -c "
+          import json, pathlib, yaml
+          json.loads(pathlib.Path('manifests/grafana-aks-kaito-finops-dashboard.json').read_text(encoding='utf-8'))
+          yaml.safe_load(pathlib.Path('azure.yaml').read_text(encoding='utf-8'))
+          for p in pathlib.Path('manifests').glob('*.yaml'):
+              list(yaml.safe_load_all(p.read_text(encoding='utf-8')))
+          print('ALL TEMPLATE MANIFESTS VALID')
+          "
