@@ -10,6 +10,18 @@ param monitorWorkspaceName string
 @description('Azure Managed Grafana instance name.')
 param grafanaName string
 
+@description('Optional Entra ID object ID of the deploying user or service principal to grant Grafana Admin access.')
+param principalId string = ''
+
+@description('Optional Entra ID principal type (User, ServicePrincipal, or Group). Leave empty to let ARM infer it.')
+@allowed([
+  ''
+  'User'
+  'ServicePrincipal'
+  'Group'
+])
+param principalType string = ''
+
 resource monitorWorkspace 'Microsoft.Monitor/accounts@2023-04-03' = {
   name: monitorWorkspaceName
   location: location
@@ -53,6 +65,22 @@ resource grafanaPrometheusRbac 'Microsoft.Authorization/roleAssignments@2022-04-
     roleDefinitionId: monitoringDataReaderRoleId
     principalId: grafana.identity.principalId
     principalType: 'ServicePrincipal'
+  }
+}
+
+// Grant the deploying user/principal Grafana Admin on Azure Managed Grafana so they can open the portal and import dashboards immediately
+var grafanaAdminRoleId = subscriptionResourceId(
+  'Microsoft.Authorization/roleDefinitions',
+  '22926164-76b3-42b3-bc55-97df8dab3e41'
+)
+
+resource grafanaUserAdminRbac 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
+  name: guid(grafana.id, principalId, grafanaAdminRoleId)
+  scope: grafana
+  properties: {
+    roleDefinitionId: grafanaAdminRoleId
+    principalId: principalId
+    principalType: !empty(principalType) ? principalType : null
   }
 }
 

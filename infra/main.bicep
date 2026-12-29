@@ -21,6 +21,18 @@ param systemNodeVmSize string = 'Standard_D4ds_v6'
 @description('Enable deploying the sample KAITO Workspace during postprovision hook (provisions a GPU node).')
 param deploySampleKaitoWorkspace bool = false
 
+@description('Entra ID object ID of the deploying user or service principal to grant Grafana Admin access (auto-populated by azd via AZURE_PRINCIPAL_ID).')
+param principalId string = ''
+
+@description('Optional Entra ID principal type for the Grafana Admin role assignment (User, ServicePrincipal, or Group). Leave empty to let ARM infer it.')
+@allowed([
+  ''
+  'User'
+  'ServicePrincipal'
+  'Group'
+])
+param principalType string = ''
+
 var abbrs = {
   resourceGroup: 'rg-'
   aks: 'aks-'
@@ -48,6 +60,8 @@ module monitoring './modules/monitoring.bicep' = {
     tags: tags
     monitorWorkspaceName: '${abbrs.monitorWorkspace}${resourceToken}'
     grafanaName: '${abbrs.grafana}${take(resourceToken, 16)}'
+    principalId: principalId
+    principalType: principalType
   }
 }
 

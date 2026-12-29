@@ -65,9 +65,27 @@ azd up
 
 ### Import the FinOps Dashboard into Azure Managed Grafana
 
+`azd up` automatically assigns the built-in **`Grafana Admin`** role to the deploying Entra ID principal (`${AZURE_PRINCIPAL_ID}`) on the provisioned Azure Managed Grafana instance.
+
 1. Open the `AZURE_GRAFANA_ENDPOINT` URL printed at the end of `azd up`.
 2. Go to **Dashboards -> New -> Import**.
 3. Upload [`manifests/grafana-aks-kaito-finops-dashboard.json`](./manifests/grafana-aks-kaito-finops-dashboard.json) and select your pre-linked **Azure Monitor Workspace** Prometheus data source.
+
+> **Granting Grafana access to additional teammates (or manual Bicep deployments):**
+> If another user sees `You do not have any required Grafana role assigned` when opening `AZURE_GRAFANA_ENDPOINT`, assign `Grafana Admin` (or `Grafana Editor` for dashboard-only access) on the Managed Grafana resource:
+>
+> ```bash
+> GRAFANA_ID=$(az resource show \
+>   --resource-group "$AZURE_RESOURCE_GROUP" \
+>   --name "$AZURE_GRAFANA_NAME" \
+>   --resource-type "Microsoft.Dashboard/grafana" \
+>   --query id -o tsv)
+>
+> az role assignment create \
+>   --assignee "<user-upn-or-object-id>" \
+>   --role "Grafana Admin" \
+>   --scope "$GRAFANA_ID"
+> ```
 
 ### Audit GPU Spend Live with MCP
 
