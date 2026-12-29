@@ -17,6 +17,8 @@ An **Azure Developer CLI (`azd`)** Bicep starter template that provisions a prod
 
 ## Architecture
 
+![AKS + KAITO + NVIDIA GPU FinOps Architecture](./docs/images/architecture.png)
+
 ```text
 azd up
  ├── Subscription Scope Bicep (infra/main.bicep)
