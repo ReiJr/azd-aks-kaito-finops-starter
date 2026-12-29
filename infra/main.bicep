@@ -16,7 +16,7 @@ param resourceGroupName string = ''
 param kubernetesVersion string = ''
 
 @description('System node pool VM size (non-GPU control/system workloads).')
-param systemNodeVmSize string = 'Standard_D4ds_v5'
+param systemNodeVmSize string = 'Standard_D4ds_v6'
 
 @description('Enable deploying the sample KAITO Workspace during postprovision hook (provisions a GPU node).')
 param deploySampleKaitoWorkspace bool = false
@@ -31,7 +31,7 @@ var abbrs = {
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 var tags = {
   'azd-env-name': environmentName
-  'template': 'azd-aks-kaito-finops-starter'
+  template: 'azd-aks-kaito-finops-starter'
 }
 
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {

@@ -8,6 +8,9 @@
     "location": {
       "value": "${AZURE_LOCATION}"
     },
+    "systemNodeVmSize": {
+      "value": "${AZURE_AKS_SYSTEM_VM_SIZE=Standard_D4ds_v6}"
+    },
     "deploySampleKaitoWorkspace": {
       "value": false
     }

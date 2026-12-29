@@ -14,12 +14,12 @@ param dnsPrefix string
 param kubernetesVersion string = ''
 
 @description('VM size for the AKS system node pool.')
-param systemNodeVmSize string = 'Standard_D4ds_v5'
+param systemNodeVmSize string = 'Standard_D4ds_v6'
 
 @description('Azure Monitor Workspace resource ID for Managed Prometheus linking.')
 param monitorWorkspaceId string
 
-resource aks 'Microsoft.ContainerService/managedClusters@2024-09-02-preview' = {
+resource aks 'Microsoft.ContainerService/managedClusters@2025-10-01' = {
   name: clusterName
   location: location
   tags: tags
